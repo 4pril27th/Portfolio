@@ -1,19 +1,22 @@
-# Lead Conversion Model: The IELTS Workshop (thesis project)
+# CRM Web Application with Lead Scoring: The IELTS Workshop (graduation thesis)
 
-**Notebook:** [tiw_lead_conversion_model.ipynb](tiw_lead_conversion_model.ipynb)
+**Files:** [thesis-report.pdf](thesis-report.pdf) (full thesis, in Vietnamese) · [tiw_lead_conversion_model.ipynb](tiw_lead_conversion_model.ipynb) (model notebook)
 
 ## Goal
-Estimate each lead's probability of enrolling at an IELTS centre, so counsellors can contact the most promising leads first. The model is designed to plug into the centre's CRM through a FastAPI endpoint.
+The IELTS Workshop's Nguyen Van Cu centre tracked leads in shared Google Sheets and counsellors' personal chats. The thesis replaces that with a CRM web app covering the whole customer journey, from lead intake, counselling and conversion to class placement, support and loyalty care. A machine-learning score shows each lead's chance of enrolling, so counsellors can prioritise.
 
-> **Data note:** the notebook runs on a **simulated dataset** that mirrors the CRM schema (2,500 leads, 10,723 care-history records). The metrics below only validate the pipeline. They are not real-world results. Swapping in real data only requires replacing the Excel file.
+> **Data note:** the model is trained on a **simulated dataset** that mirrors the CRM schema (2,500 leads created Jan–Nov 2026, 10,723 care-history records). The metrics below only validate the pipeline. They are not real-world results.
 
 ## What I did
-- **Labelling:** kept only leads with a final outcome (converted / dropped).
-- **Feature engineering** from the lead and care-history tables: urgency (days to exam), recency/frequency of interactions, lead age, returning-customer flag, and placement-test status.
-- **Leakage-safe design:** chronological 70/15/15 split, with every learned step (imputation, scaling, encoding, SMOTE) fitted on the training set only.
-- **Preprocessing pipeline:** StandardScaler, One-Hot encoding, and a **KNN Imputer** with *k* chosen by a masking test (hide 20% of known values, compare MAE with median imputation), plus **SMOTE-NC** for class balance.
-- **Feature selection:** correlation filter (|r| > 0.8) combined with mutual information.
-- **Model selection:** grid search over Logistic Regression, Decision Tree, Random Forest and XGBoost on the validation set. Selection prioritises **recall** under a precision floor, then tunes the decision threshold to an 80% recall target.
-- **Robustness checks:** overfitting check (train vs. validation AUC) and sensitivity to four missing-value strategies over 5 seeds (AUC spread 0.003, smaller than the seed-to-seed std of 0.007).
-- **Explainability:** coefficient importance plus permutation importance. Recency and frequency of interactions dominate.
-- **Deployment:** serialised the full pipeline with joblib and sketched a `POST /predict` FastAPI service.
+- **Analysis and design:** surveyed the as-is process and wrote functional and non-functional requirements. Modelled a use case diagram with 5 actors, detailed use case specifications, sequence and class diagrams, and a 15-table SQL Server database that separates the learner from the paying customer (an age-based rule).
+- **Application:** built a 3-layer web app in ASP.NET Core and SQL Server (EF Core migrations), with role-based access and lead, student, course, support-ticket, loyalty and reporting modules.
+- **Model:**
+  - Feature engineering covers urgency, interaction recency and frequency, lead age, returning customer and placement-test status.
+  - The pipeline is leakage-safe: chronological 70/15/15 split, KNN imputation and SMOTE-NC, all fitted on the training set only.
+  - Grid search over Logistic Regression, Decision Tree, Random Forest and XGBoost, with recall-first selection and threshold tuning.
+- **Integration:** served the model as a separate FastAPI microservice that the CRM calls to store and display each lead's score.
+- **Testing:** unit tests (3 cases) and integration tests (3 cases), plus 36 user acceptance test cases run with counsellors, customer-care staff and managers. All UAT cases passed.
+
+## Results
+- The selected Logistic Regression caught 69.5% of converting leads on the test set (AUC 0.647). The thesis discusses the limits of the small simulated sample.
+- Main drivers: days since last interaction and number of interactions.

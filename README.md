@@ -12,8 +12,8 @@ This repository collects my data analytics, machine learning and information-sys
 | # | Project | Problem | Best model and result |
 |---|---|---|---|
 | 03 | [Lead Scoring](03-lead-scoring/) | Predict which of 9,240 leads will convert, then score them 0–100 | Random Forest: test ROC-AUC 0.93, precision 0.96 |
-| 04 | [Lead Conversion Model: The IELTS Workshop](04-tiw-lead-conversion-model/) | Rank leads for a language centre's sales team (thesis project) | Recall-first Logistic Regression in a leakage-safe pipeline, exported for FastAPI |
-| 05 | [Customer Churn Prediction](05-customer-churn-prediction/) | Predict 90-day churn from 2.5M platform usage logs | Logistic Regression: F1 0.98, ROC-AUC 0.996 |
+| 04 | [CRM Web App with Lead Scoring: The IELTS Workshop](04-tiw-lead-conversion-model/) | Graduation thesis: CRM web app (ASP.NET Core, SQL Server) with a lead-conversion model served by FastAPI | Recall-first Logistic Regression in a leakage-safe pipeline; all 36 UAT cases passed |
+| 05 | [Customer Churn Prediction](05-customer-churn-prediction/) | Data Analyst internship at MISA JSC: predict 90-day churn from 2.5M product usage logs | Logistic Regression: F1 0.98, ROC-AUC 0.996 |
 | 06 | [Obesity Level Prediction](06-obesity-level-prediction/) | Classify 4 obesity levels from lifestyle data | XGBoost: test accuracy 85.7%, weighted F1 0.86 |
 
 ### Business intelligence (Power BI)
